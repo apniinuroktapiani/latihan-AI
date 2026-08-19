@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aplikasi UMKM CRUD</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        /* ===== Gaya Umum ===== */
+        body {
+            background: #f4f7fc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #0d6efd, #0a58ca);
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+            margin-bottom: 2rem;
+        }
+        .app-header h1 {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            font-size: 1.8rem;
+        }
+        .app-header h1 i {
+            font-size: 2rem;
+        }
+        .app-header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            font-weight: 300;
+        }
+
+        .card-custom {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.2s ease;
+            background: #ffffff;
+        }
+        .card-custom:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.10);
+        }
+
+        .nav-tabs .nav-link {
+            font-weight: 600;
+            color: #495057;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            transition: all 0.2s ease;
+        }
+        .nav-tabs .nav-link i {
+            margin-right: 0.5rem;
+        }
+        .nav-tabs .nav-link:hover {
+            color: #0d6efd;
+            background: rgba(13, 110, 253, 0.06);
+        }
+        .nav-tabs .nav-link.active {
+            color: #fff;
+            background: #0d6efd;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+        }
+
+        .table-umkm th {
+            background: #f8faff;
+            font-weight: 600;
+            border-top: none;
+            color: #1e293b;
+        }
+        .table-umkm td {
+            vertical-align: middle;
+        }
+        .table-umkm .btn-sm {
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .badge-stok {
+            background: #e9ecef;
+            color: #1e293b;
+            font-weight: 500;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+        }
+        .badge-stok.bg-danger {
+            background: #f8d7da !important;
+            color: #842029;
+        }
+
+        .empty-state {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 3.5rem;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+        .modal-header {
+            border-bottom: 1px solid #f0f2f5;
+            padding: 1.2rem 1.5rem;
+        }
+        .modal-header .modal-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-footer {
+            border-top: 1px solid #f0f2f5;
+            padding: 1rem 1.5rem;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 0.6rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.6rem 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+        .input-group-text {
+            background: #f8faff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.6rem 0 0 0.6rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            border-radius: 0.6rem;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3);
+        }
+        .btn-outline-secondary {
+            border-radius: 0.6rem;
+            font-weight: 500;
+        }
+
+        .total-display {
+            background: #f0f7ff;
+            border-radius: 0.6rem;
+            padding: 0.7rem 1.2rem;
+            font-weight: 700;
+            color: #0d6efd;
+            font-size: 1.1rem;
+            border: 1.5px dashed #b6d4fe;
+        }
+
+        .toast-container {
+            z-index: 9999;
+        }
+
+        /* Responsif */
+        @media (max-width: 576px) {
+            .app-header h1 {
+                font-size: 1.3rem;
+            }
+            .app-header h1 i {
+                font-size: 1.5rem;
+            }
+            .nav-tabs .nav-link {
+                font-size: 0.85rem;
+                padding: 0.5rem 1rem;
+            }
+            .table-umkm {
+                font-size: 0.85rem;
+            }
+            .table-umkm .btn-sm {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.5rem;
+            }
+            .modal-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header text-white">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-between">
+                <div>
+                    <h1 class="m-0"><i class="bi bi-shop me-2"></i>UMKM CRUD</h1>
+                    <span class="subtitle">Kelola Barang &amp; Penjualan dengan Mudah</span>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="badge bg-light text-primary px-3 py-2 rounded-pill">
+                        <i class="bi bi-database me-1"></i> Firestore
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+
+        <!-- ===== TAB NAVIGASI ===== -->
+        <ul class="nav nav-tabs mb-4 justify-content-center gap-2 flex-wrap" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-barang" data-bs-toggle="tab" data-bs-target="#panel-barang"
+                type="button" role="tab" aria-controls="panel-barang" aria-selected="true">
+                <i class="bi bi-box-seam"></i> Data Barang
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-penjualan" data-bs-toggle="tab" data-bs-target="#panel-penjualan"
+            type="button" role="tab" aria-controls="panel-penjualan" aria-selected="false">
+            <i class="bi bi-receipt"></i> Data Penjualan
+        </button>
+    </li>
+</ul>
+
+<!-- ===== PANEL KONTEN ===== -->
+<div class="tab-content">
+
+    <!-- ============================================================ -->
+    <!-- PANEL BARANG -->
+    <!-- ============================================================ -->
+    <div class="tab-pane fade show active" id="panel-barang" role="tabpanel" aria-labelledby="tab-barang">
+
+        <div class="card card-custom">
+            <div class="card-body p-3 p-md-4">
+
+                <!-- Toolbar -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+                    <h5 class="mb-0 fw-bold text-secondary"><i class="bi bi-box-seam me-2"></i>Daftar Barang</h5>
+                    <button class="btn btn-primary btn-sm mt-2 mt-sm-0" data-bs-toggle="modal" data-bs-target="#modalBarang">
+                        <i class="bi bi-plus-lg me-1"></i> Tambah Barang
+                    </button>
+                </div>
+
+                <!-- Tabel -->
+                <div class="table-responsive">
+                    <table class="table table-umkm table-hover align-middle mb-0" id="tabelBarang">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nama Barang</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyBarang">
+                            <!-- diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state (hidden by default) -->
+                <div id="emptyBarang" class="empty-state" style="display:none;">
+                    <i class="bi bi-box"></i>
+                    <p>Belum ada data barang. Klik <strong>Tambah Barang</strong> untuk mulai.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- PANEL PENJUALAN -->
+    <!-- ============================================================ -->
+    <div class="tab-pane fade" id="panel-penjualan" role="tabpanel" aria-labelledby="tab-penjualan">
+
+        <div class="card card-custom">
+            <div class="card-body p-3 p-md-4">
+
+                <!-- Toolbar -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+                    <h5 class="mb-0 fw-bold text-secondary"><i class="bi bi-receipt me-2"></i>Daftar Penjualan</h5>
+                    <button class="btn btn-primary btn-sm mt-2 mt-sm-0" data-bs-toggle="modal" data-bs-target="#modalPenjualan">
+                        <i class="bi bi-plus-lg me-1"></i> Tambah Penjualan
+                    </button>
+                </div>
+
+                <!-- Tabel -->
+                <div class="table-responsive">
+                    <table class="table table-umkm table-hover align-middle mb-0" id="tabelPenjualan">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Barang</th>
+                                <th>Harga Satuan</th>
+                                <th>Jumlah</th>
+                                <th>Total Harga</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPenjualan">
+                            <!-- diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state -->
+                <div id="emptyPenjualan" class="empty-state" style="display:none;">
+                    <i class="bi bi-receipt"></i>
+                    <p>Belum ada data penjualan. Klik <strong>Tambah Penjualan</strong> untuk mulai.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div><!-- /tab-content -->
+</div><!-- /container -->
+
+
+<!-- ============================================================ -->
+<!-- MODAL: TAMBAH / EDIT BARANG -->
+<!-- ============================================================ -->
+<div class="modal fade" id="modalBarang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formBarang" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalBarangTitle">
+                        <i class="bi bi-box-seam me-2"></i>Tambah Barang
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- ID tersembunyi untuk edit -->
+                    <input type="hidden" id="barangId" value="" />
+
+                    <div class="mb-3">
+                        <label for="barangNama" class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="barangNama" placeholder="Contoh: Kopi Arabika" required />
+                        <div class="invalid-feedback">Nama barang wajib diisi.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="barangHarga" class="form-label">Harga (Rp) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="barangHarga" placeholder="0" min="0" step="1" required />
+                        <div class="invalid-feedback">Harga wajib diisi dan harus lebih dari 0.</div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="barangStok" class="form-label">Stok <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="barangStok" placeholder="0" min="0" step="1" required />
+                        <div class="invalid-feedback">Stok wajib diisi dan harus lebih dari atau sama dengan 0.</div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSimpanBarang">
+                        <i class="bi bi-check2 me-1"></i> Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- MODAL: TAMBAH / EDIT PENJUALAN -->
+<!-- ============================================================ -->
+<div class="modal fade" id="modalPenjualan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formPenjualan" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalPenjualanTitle">
+                        <i class="bi bi-receipt me-2"></i>Tambah Penjualan
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- ID tersembunyi untuk edit -->
+                    <input type="hidden" id="penjualanId" value="" />
+
+                    <div class="mb-3">
+                        <label for="penjualanBarang" class="form-label">Pilih Barang <span class="text-danger">*</span></label>
+                        <select class="form-select" id="penjualanBarang" required>
+                            <option value="">-- Pilih Barang --</option>
+                        </select>
+                        <div class="invalid-feedback">Silakan pilih barang.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="penjualanHarga" class="form-label">Harga Satuan (Rp)</label>
+                        <input type="text" class="form-control" id="penjualanHarga" readonly style="background:#f8faff;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="penjualanJumlah" class="form-label">Jumlah <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="penjualanJumlah" placeholder="0" min="1" step="1" required />
+                        <div class="invalid-feedback">Jumlah wajib diisi dan minimal 1.</div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Total Harga</label>
+                        <div class="total-display" id="penjualanTotal">Rp 0</div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSimpanPenjualan">
+                        <i class="bi bi-check2 me-1"></i> Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- TOAST NOTIFIKASI -->
+<!-- ============================================================ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                <i class="bi bi-check-circle-fill me-2"></i> Berhasil!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- SCRIPTS -->
+<!-- ============================================================ -->
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- Firebase v9 Modular SDK -->
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js"
+        }
+    }
+</script>
+
+<script type="module">
+    // ================================================================
+    // 1. IMPOR FIREBASE
+    // ================================================================
+    import { initializeApp } from "firebase/app";
+    import {
+        getFirestore,
+        collection,
+        getDocs,
+        getDoc,
+        addDoc,
+        updateDoc,
+        deleteDoc,
+        doc,
+        onSnapshot,
+        query,
+        orderBy
+    } from "firebase/firestore";
+
+    // ================================================================
+    // 2. KONFIGURASI FIREBASE (GANTI DENGAN PUNYA ANDA)
+    // ================================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyAP0Wo9ThNlCuYf3p-QpXheQef35JpSxmw",
+        authDomain: "insancemerlang-afa84.firebaseapp.com",
+        projectId: "insancemerlang-afa84",
+        storageBucket: "insancemerlang-afa84.firebasestorage.app",
+        messagingSenderId: "1023394217783",
+        appId: "1:1023394217783:web:2e5a5d0957d8ec35b5a4b2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Koleksi
+    const barangCollection = collection(db, "barang");
+    const penjualanCollection = collection(db, "penjualan");
+
+    // ================================================================
+    // 3. REFERENSI DOM
+    // ================================================================
+    const tbodyBarang = document.getElementById('tbodyBarang');
+    const emptyBarang = document.getElementById('emptyBarang');
+    const tbodyPenjualan = document.getElementById('tbodyPenjualan');
+    const emptyPenjualan = document.getElementById('emptyPenjualan');
+
+    // Modal Barang
+    const modalBarang = new bootstrap.Modal(document.getElementById('modalBarang'));
+    const formBarang = document.getElementById('formBarang');
+    const barangId = document.getElementById('barangId');
+    const barangNama = document.getElementById('barangNama');
+    const barangHarga = document.getElementById('barangHarga');
+    const barangStok = document.getElementById('barangStok');
+    const modalBarangTitle = document.getElementById('modalBarangTitle');
+
+    // Modal Penjualan
+    const modalPenjualan = new bootstrap.Modal(document.getElementById('modalPenjualan'));
+    const formPenjualan = document.getElementById('formPenjualan');
+    const penjualanId = document.getElementById('penjualanId');
+    const penjualanBarang = document.getElementById('penjualanBarang');
+    const penjualanHarga = document.getElementById('penjualanHarga');
+    const penjualanJumlah = document.getElementById('penjualanJumlah');
+    const penjualanTotal = document.getElementById('penjualanTotal');
+    const modalPenjualanTitle = document.getElementById('modalPenjualanTitle');
+
+    // Toast
+    const toastEl = document.getElementById('liveToast');
+    const toastMessage = document.getElementById('toastMessage');
+    const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
+
+    // ================================================================
+    // 4. FUNGSI UTILITAS
+    // ================================================================
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(angka);
+    }
+
+    function showToast(message, type = 'success') {
+        const bgColor = type === 'success' ? 'bg-success' : type === 'danger' ? 'bg-danger' : 'bg-primary';
+        toastEl.className = `toast align-items-center text-white border-0 ${bgColor}`;
+        toastMessage.innerHTML = message;
+        toast.show();
+    }
+
+    // ================================================================
+    // 5. CRUD BARANG
+    // ================================================================
+
+    // --- Render daftar barang (real-time) ---
+    function renderBarang(snapshot) {
+        const docs = snapshot.docs;
+        tbodyBarang.innerHTML = '';
+
+        if (docs.length === 0) {
+            emptyBarang.style.display = 'block';
+            return;
+        }
+        emptyBarang.style.display = 'none';
+
+        let no = 1;
+        docs.forEach((docSnap) => {
+            const data = docSnap.data();
+            const id = docSnap.id;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                    <td>${no++}</td>
+                    <td><strong>${escapeHtml(data.nama)}</strong></td>
+                    <td>${formatRupiah(data.harga)}</td>
+                    <td>
+                        <span class="badge-stok ${data.stok <= 5 ? 'bg-danger' : ''}">
+                            ${data.stok}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-primary btn-sm me-1 btn-edit-barang" data-id="${id}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm btn-hapus-barang" data-id="${id}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+            tbodyBarang.appendChild(tr);
+        });
+
+        // Event listener untuk tombol edit
+        document.querySelectorAll('.btn-edit-barang').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                bukaModalBarang(id);
+            });
+        });
+
+        // Event listener untuk tombol hapus
+        document.querySelectorAll('.btn-hapus-barang').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+                if (confirm('Yakin ingin menghapus barang ini?')) {
+                    await hapusBarang(id);
+                }
+            });
+        });
+    }
+
+    // --- Helper escape HTML ---
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // --- Subscribe real-time Barang ---
+    const qBarang = query(barangCollection, orderBy('nama'));
+    onSnapshot(qBarang, (snapshot) => {
+        renderBarang(snapshot);
+        // Perbarui dropdown penjualan setiap kali data barang berubah
+        populatePenjualanDropdown();
+    }, (error) => {
+        console.error('Error snapshot barang:', error);
+        showToast('Gagal memuat data barang: ' + error.message, 'danger');
+    });
+
+    // --- Buka modal barang (tambah / edit) ---
+    async function bukaModalBarang(id = null) {
+        formBarang.reset();
+        formBarang.classList.remove('was-validated');
+        barangId.value = '';
+
+        if (id) {
+            // Mode EDIT
+            modalBarangTitle.innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Barang';
+            document.getElementById('btnSimpanBarang').innerHTML = '<i class="bi bi-check2 me-1"></i> Perbarui';
+
+            try {
+                const docRef = doc(db, 'barang', id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    barangId.value = id;
+                    barangNama.value = data.nama || '';
+                    barangHarga.value = data.harga || '';
+                    barangStok.value = data.stok || '';
+                } else {
+                    showToast('Data tidak ditemukan', 'danger');
+                    return;
+                }
+            } catch (err) {
+                showToast('Gagal mengambil data: ' + err.message, 'danger');
+                return;
+            }
+        } else {
+            // Mode TAMBAH
+            modalBarangTitle.innerHTML = '<i class="bi bi-box-seam me-2"></i>Tambah Barang';
+            document.getElementById('btnSimpanBarang').innerHTML = '<i class="bi bi-check2 me-1"></i> Simpan';
+        }
+
+        modalBarang.show();
+    }
+
+    // --- Simpan barang (tambah / update) ---
+    formBarang.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formBarang.classList.add('was-validated');
+
+        if (!formBarang.checkValidity()) return;
+
+        const nama = barangNama.value.trim();
+        const harga = parseInt(barangHarga.value);
+        const stok = parseInt(barangStok.value);
+        const id = barangId.value;
+
+        try {
+            const data = { nama, harga, stok };
+
+            if (id) {
+                // UPDATE
+                await updateDoc(doc(db, 'barang', id), data);
+                showToast('Barang berhasil diperbarui!');
+            } else {
+                // TAMBAH
+                await addDoc(barangCollection, data);
+                showToast('Barang berhasil ditambahkan!');
+            }
+
+            modalBarang.hide();
+            // Data akan refresh otomatis via onSnapshot
+        } catch (err) {
+            showToast('Gagal menyimpan: ' + err.message, 'danger');
+        }
+    });
+
+    // --- Hapus barang ---
+    async function hapusBarang(id) {
+        try {
+            // Cek apakah barang masih digunakan di penjualan
+            const q = query(penjualanCollection);
+            const snap = await getDocs(q);
+            let digunakan = false;
+            snap.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (data.barangId === id) digunakan = true;
+            });
+
+            if (digunakan) {
+                showToast('Barang tidak dapat dihapus karena masih memiliki data penjualan.', 'danger');
+                return;
+            }
+
+            await deleteDoc(doc(db, 'barang', id));
+            showToast('Barang berhasil dihapus!');
+        } catch (err) {
+            showToast('Gagal menghapus: ' + err.message, 'danger');
+        }
+    }
+
+    // ================================================================
+    // 6. CRUD PENJUALAN
+    // ================================================================
+
+    // --- Render daftar penjualan (real-time) ---
+    function renderPenjualan(snapshot) {
+        const docs = snapshot.docs;
+        tbodyPenjualan.innerHTML = '';
+
+        if (docs.length === 0) {
+            emptyPenjualan.style.display = 'block';
+            return;
+        }
+        emptyPenjualan.style.display = 'none';
+
+        let no = 1;
+        docs.forEach((docSnap) => {
+            const data = docSnap.data();
+            const id = docSnap.id;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                    <td>${no++}</td>
+                    <td><strong>${escapeHtml(data.barangNama || '—')}</strong></td>
+                    <td>${formatRupiah(data.hargaSatuan || 0)}</td>
+                    <td>${data.jumlah || 0}</td>
+                    <td><span class="fw-bold text-primary">${formatRupiah(data.total || 0)}</span></td>
+                    <td class="text-center">
+                        <button class="btn btn-primary btn-sm me-1 btn-edit-penjualan" data-id="${id}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm btn-hapus-penjualan" data-id="${id}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+            tbodyPenjualan.appendChild(tr);
+        });
+
+        // Event listener edit
+        document.querySelectorAll('.btn-edit-penjualan').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                bukaModalPenjualan(id);
+            });
+        });
+
+        // Event listener hapus
+        document.querySelectorAll('.btn-hapus-penjualan').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+                if (confirm('Yakin ingin menghapus data penjualan ini?')) {
+                    await hapusPenjualan(id);
+                }
+            });
+        });
+    }
+
+    // --- Subscribe real-time Penjualan ---
+    const qPenjualan = query(penjualanCollection, orderBy('createdAt', 'desc'));
+    onSnapshot(qPenjualan, (snapshot) => {
+        renderPenjualan(snapshot);
+    }, (error) => {
+        console.error('Error snapshot penjualan:', error);
+        showToast('Gagal memuat data penjualan: ' + error.message, 'danger');
+    });
+
+    // --- Populate dropdown barang di modal penjualan ---
+    async function populatePenjualanDropdown() {
+        try {
+            const snapshot = await getDocs(qBarang);
+            const selectedValue = penjualanBarang.value;
+            penjualanBarang.innerHTML = '<option value="">-- Pilih Barang --</option>';
+
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const id = docSnap.id;
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = `${data.nama} (Stok: ${data.stok})`;
+                option.dataset.harga = data.harga;
+                penjualanBarang.appendChild(option);
+            });
+
+            // Kembalikan pilihan jika sedang edit
+            if (selectedValue) {
+                penjualanBarang.value = selectedValue;
+                // Trigger change untuk update harga
+                penjualanBarang.dispatchEvent(new Event('change'));
+            }
+        } catch (err) {
+            console.error('Gagal memuat dropdown barang:', err);
+        }
+    }
+
+    // --- Auto-fill harga & total saat pilih barang atau ubah jumlah ---
+    function updatePenjualanTotal() {
+        const selectedOption = penjualanBarang.options[penjualanBarang.selectedIndex];
+        const harga = selectedOption && selectedOption.dataset.harga ? parseInt(selectedOption.dataset.harga) : 0;
+        const jumlah = parseInt(penjualanJumlah.value) || 0;
+
+        penjualanHarga.value = harga ? formatRupiah(harga) : '—';
+
+        const total = harga * jumlah;
+        penjualanTotal.textContent = total > 0 ? formatRupiah(total) : 'Rp 0';
+    }
+
+    penjualanBarang.addEventListener('change', updatePenjualanTotal);
+    penjualanJumlah.addEventListener('input', updatePenjualanTotal);
+
+    // --- Buka modal penjualan (tambah / edit) ---
+    async function bukaModalPenjualan(id = null) {
+        formPenjualan.reset();
+        formPenjualan.classList.remove('was-validated');
+        penjualanId.value = '';
+        penjualanTotal.textContent = 'Rp 0';
+        penjualanHarga.value = '';
+
+        // Pastikan dropdown terisi
+        await populatePenjualanDropdown();
+
+        if (id) {
+            // Mode EDIT
+            modalPenjualanTitle.innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Penjualan';
+            document.getElementById('btnSimpanPenjualan').innerHTML = '<i class="bi bi-check2 me-1"></i> Perbarui';
+
+            try {
+                const docRef = doc(db, 'penjualan', id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    penjualanId.value = id;
+                    penjualanBarang.value = data.barangId || '';
+                    penjualanJumlah.value = data.jumlah || '';
+                    // Trigger update total
+                    penjualanBarang.dispatchEvent(new Event('change'));
+                    penjualanJumlah.dispatchEvent(new Event('input'));
+                } else {
+                    showToast('Data tidak ditemukan', 'danger');
+                    return;
+                }
+            } catch (err) {
+                showToast('Gagal mengambil data: ' + err.message, 'danger');
+                return;
+            }
+        } else {
+            // Mode TAMBAH
+            modalPenjualanTitle.innerHTML = '<i class="bi bi-receipt me-2"></i>Tambah Penjualan';
+            document.getElementById('btnSimpanPenjualan').innerHTML = '<i class="bi bi-check2 me-1"></i> Simpan';
+        }
+
+        modalPenjualan.show();
+    }
+
+    // --- Simpan penjualan (tambah / update) ---
+    formPenjualan.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formPenjualan.classList.add('was-validated');
+
+        if (!formPenjualan.checkValidity()) return;
+
+        const barangIdVal = penjualanBarang.value;
+        const jumlah = parseInt(penjualanJumlah.value);
+        const id = penjualanId.value;
+
+        if (!barangIdVal) {
+            showToast('Silakan pilih barang terlebih dahulu.', 'danger');
+            return;
+        }
+
+        try {
+            // Ambil data barang untuk mendapatkan harga & nama
+            const docRef = doc(db, 'barang', barangIdVal);
+            const docSnap = await getDoc(docRef);
+            if (!docSnap.exists()) {
+                showToast('Barang tidak ditemukan.', 'danger');
+                return;
+            }
+            const barangData = docSnap.data();
+            const hargaSatuan = barangData.harga || 0;
+            const total = hargaSatuan * jumlah;
+
+            const data = {
+                barangId: barangIdVal,
+                barangNama: barangData.nama || '—',
+                hargaSatuan: hargaSatuan,
+                jumlah: jumlah,
+                total: total,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (id) {
+                // UPDATE
+                await updateDoc(doc(db, 'penjualan', id), data);
+                showToast('Penjualan berhasil diperbarui!');
+            } else {
+                // TAMBAH
+                data.createdAt = new Date().toISOString();
+                await addDoc(penjualanCollection, data);
+                showToast('Penjualan berhasil ditambahkan!');
+            }
+
+            modalPenjualan.hide();
+            // Data akan refresh otomatis via onSnapshot
+        } catch (err) {
+            showToast('Gagal menyimpan: ' + err.message, 'danger');
+        }
+    });
+
+    // --- Hapus penjualan ---
+    async function hapusPenjualan(id) {
+        try {
+            await deleteDoc(doc(db, 'penjualan', id));
+            showToast('Penjualan berhasil dihapus!');
+        } catch (err) {
+            showToast('Gagal menghapus: ' + err.message, 'danger');
+        }
+    }
+
+    // ================================================================
+    // 7. EVENT GLOBAL: Tombol tambah di toolbar
+    // ================================================================
+
+    // Tombol "Tambah Barang" membuka modal tambah
+    document.querySelector('[data-bs-target="#modalBarang"]')?.addEventListener('click', () => {
+        bukaModalBarang(null);
+    });
+
+    // Tombol "Tambah Penjualan" membuka modal tambah
+    document.querySelector('[data-bs-target="#modalPenjualan"]')?.addEventListener('click', () => {
+        bukaModalPenjualan(null);
+    });
+
+    // ================================================================
+    // 8. INISIALISASI AWAL
+    // ================================================================
+
+    // Populate dropdown barang saat halaman dimuat
+    await populatePenjualanDropdown();
+
+    console.log('🚀 Aplikasi UMKM CRUD siap!');
+</script>
+
+</body>
+</html>
